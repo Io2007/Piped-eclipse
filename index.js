@@ -97,11 +97,17 @@ function parseDuration(d) {
   return undefined;
 }
 
-// Upgrade artwork URL to highest resolution (remove dimension limits)
+// Upgrade artwork URL to highest resolution (remove dimension limits and upgrade ytimg quality)
 function upgradeArtworkUrl(url) {
   if (!url) return null;
-  // Remove dimension parameters to get original/full resolution
-  return url.replace(/\/w\d+-h\d+(-p)?/g, '');
+  let result = url;
+  // For ytimg, upgrade to maxresdefault for highest quality
+  result = result.replace(/mqdefault\.jpg/g, 'maxresdefault.jpg');
+  result = result.replace(/hqdefault\.jpg/g, 'maxresdefault.jpg');
+  result = result.replace(/sddefault\.jpg/g, 'maxresdefault.jpg');
+  // For googleusercontent, remove dimension parameters to get original/full resolution
+  result = result.replace(/=w\d+-h\d+.*/g, '');
+  return result;
 }
 
 // Manifest endpoint
