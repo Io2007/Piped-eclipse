@@ -1,0 +1,16 @@
+{
+  "name": "qwentube-eclipse-addon",
+  "version": "1.0.0",
+  "description": "Eclipse Music addon for YouTube Music via Piped instances",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.11.0",
+    "hono": "^4.3.0",
+    "axios": "^1.6.0"
+  }
+}
