@@ -2,62 +2,31 @@
 # Dependencies
 node_modules/
 
-# Environment variables
+# Logs and temp files
+*.log
+*.tmp
+
+# Environment
 .env
 .env.local
 .env.*
 
-# Build outputs
-dist/
-build/
-target/
-
-# Cache directories
-.cache/
-.node_cache/
-.npm/
-.yarn/
-
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-*.temp
-.DS_Store
-Thumbs.db
-
-# IDE specific
+# Editors
 .vscode/
 .idea/
-*.swp
-*.swo
 
-# Python specific (if applicable)
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.Python
-venv/
-.venv/
-pip-log.txt
-pip-delete-this-directory.txt
 
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
-*.coverage
-
-# MyPy cache
-.mypy_cache/
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Pytest cache
-.pytest_cache/
+# Build outputs
+dist/
+build/
+*.o
+*.obj
+*.out
 
 # Compressed files
 *.zip
@@ -78,8 +47,21 @@ __pycache__/
 *.Z
 *.lz
 *.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# Gradle
+.gradle/
+
+# Target
+target/
+
+# MyPy
+.mypy_cache/
+
+# Pytest
+.pytest_cache/
 ```

@@ -97,6 +97,13 @@ function parseDuration(d) {
   return undefined;
 }
 
+// Upgrade artwork URL to highest resolution (remove dimension limits)
+function upgradeArtworkUrl(url) {
+  if (!url) return null;
+  // Remove dimension parameters to get original/full resolution
+  return url.replace(/\/w\d+-h\d+(-p)?/g, '');
+}
+
 // Manifest endpoint
 app.get('/manifest.json', (c) => {
   return c.json({
@@ -144,7 +151,7 @@ app.get('/search', async (c) => {
           artist: item.uploaderName || 'Unknown Artist',
           album: undefined,
           duration: parseDuration(item.duration),
-          artworkURL: item.thumbnail,
+          artworkURL: upgradeArtworkUrl(item.thumbnail),
           format: 'opus'
         };
         
@@ -152,7 +159,7 @@ app.get('/search', async (c) => {
         cacheTrack(trackId, {
           title: trackData.title,
           artist: trackData.artist,
-          thumbnail: item.thumbnail,
+          thumbnail: upgradeArtworkUrl(item.thumbnail),
           uploaderUrl: item.uploaderUrl
         });
         
@@ -163,14 +170,14 @@ app.get('/search', async (c) => {
         const artistData = {
           id: artistId,
           name: item.name || item.uploaderName || 'Unknown',
-          artworkURL: item.thumbnail || item.avatar,
+          artworkURL: upgradeArtworkUrl(item.thumbnail || item.avatar),
           genres: []
         };
         
         // Cache artist info
         cacheTrack(`artist:${artistId}`, {
           name: artistData.name,
-          thumbnail: artistData.artworkURL,
+          thumbnail: upgradeArtworkUrl(item.thumbnail || item.avatar),
           uploaderUrl: item.url
         });
         
@@ -184,7 +191,7 @@ app.get('/search', async (c) => {
           id: playlistId,
           title: item.name || item.title || 'Unknown',
           creator: item.uploaderName || 'Various Artists',
-          artworkURL: item.thumbnail,
+          artworkURL: upgradeArtworkUrl(item.thumbnail),
           trackCount: item.videos || 0
         };
         
@@ -192,7 +199,7 @@ app.get('/search', async (c) => {
         cacheTrack(`playlist:${playlistId}`, {
           title: playlistData.title,
           creator: playlistData.creator,
-          thumbnail: item.thumbnail,
+          thumbnail: upgradeArtworkUrl(item.thumbnail),
           videoCount: item.videos
         });
         
@@ -300,7 +307,7 @@ app.get('/album/:id', async (c) => {
           title: item.title || 'Unknown',
           artist: item.uploaderName || 'Unknown Artist',
           duration: parseDuration(item.duration),
-          artworkURL: item.thumbnail,
+          artworkURL: upgradeArtworkUrl(item.thumbnail),
           format: 'opus'
         };
         
@@ -308,7 +315,7 @@ app.get('/album/:id', async (c) => {
         cacheTrack(trackId, {
           title: trackData.title,
           artist: trackData.artist,
-          thumbnail: item.thumbnail
+          thumbnail: upgradeArtworkUrl(item.thumbnail)
         });
         
         tracks.push(trackData);
@@ -319,7 +326,7 @@ app.get('/album/:id', async (c) => {
       id: playlistId,
       title: playlistData.name || playlistData.title || 'Unknown Album',
       artist: playlistData.uploaderName || 'Various Artists',
-      artworkURL: playlistData.thumbnail || playlistData.bannerUrl,
+      artworkURL: upgradeArtworkUrl(playlistData.thumbnail || playlistData.bannerUrl),
       year: null,
       trackCount: tracks.length,
       tracks: tracks
@@ -350,14 +357,14 @@ app.get('/artist/:id', async (c) => {
         title: video.title || 'Unknown',
         artist: channelData.name || channelData.uploader || 'Unknown Artist',
         duration: parseDuration(video.duration),
-        artworkURL: video.thumbnail,
+        artworkURL: upgradeArtworkUrl(video.thumbnail),
         format: 'opus'
       };
       
       cacheTrack(trackId, {
         title: trackData.title,
         artist: trackData.artist,
-        thumbnail: video.thumbnail
+        thumbnail: upgradeArtworkUrl(video.thumbnail)
       });
       
       topTracks.push(trackData);
@@ -371,7 +378,7 @@ app.get('/artist/:id', async (c) => {
         id: playlistId,
         title: playlist.name || playlist.title || 'Unknown',
         artist: channelData.name || channelData.uploader || 'Unknown Artist',
-        artworkURL: playlist.thumbnail,
+        artworkURL: upgradeArtworkUrl(playlist.thumbnail),
         trackCount: playlist.videos || 0,
         year: null
       });
@@ -380,7 +387,7 @@ app.get('/artist/:id', async (c) => {
     return c.json({
       id: channelId,
       name: channelData.name || channelData.uploader || 'Unknown Artist',
-      artworkURL: channelData.avatarUrl || channelData.thumbnail,
+      artworkURL: upgradeArtworkUrl(channelData.avatarUrl || channelData.thumbnail),
       bio: channelData.description || null,
       genres: [],
       topTracks: topTracks,
@@ -412,7 +419,7 @@ app.get('/playlist/:id', async (c) => {
           title: item.title || 'Unknown',
           artist: item.uploaderName || 'Unknown Artist',
           duration: parseDuration(item.duration),
-          artworkURL: item.thumbnail,
+          artworkURL: upgradeArtworkUrl(item.thumbnail),
           format: 'opus'
         };
         
@@ -420,7 +427,7 @@ app.get('/playlist/:id', async (c) => {
         cacheTrack(trackId, {
           title: trackData.title,
           artist: trackData.artist,
-          thumbnail: item.thumbnail
+          thumbnail: upgradeArtworkUrl(item.thumbnail)
         });
         
         tracks.push(trackData);
@@ -431,7 +438,7 @@ app.get('/playlist/:id', async (c) => {
       id: playlistId,
       title: playlistData.name || playlistData.title || 'Unknown Playlist',
       description: playlistData.description || null,
-      artworkURL: playlistData.thumbnail || playlistData.bannerUrl,
+      artworkURL: upgradeArtworkUrl(playlistData.thumbnail || playlistData.bannerUrl),
       creator: playlistData.uploaderName || 'Piped',
       tracks: tracks
     });
