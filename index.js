@@ -124,7 +124,7 @@ app.get('/search', async (c) => {
     // Search for all content types - use 'query' param name for Piped API
     const searchResults = await pipedRequest('/search', {
       q: query,
-      filter: 'all'
+      filter: 'music_songs'
     });
     
     const tracks = [];
@@ -132,10 +132,10 @@ app.get('/search', async (c) => {
     const artists = [];
     const playlists = [];
     
-    // Process all result types
+    // Process all result types - only include actual music tracks
     const items = searchResults.items || [];
     for (const item of items) {
-      if ((item.type === 'video' || item.type === 'stream') && tracks.length < limit) {
+      if (item.type === 'stream' && tracks.length < limit) {
         // Track/video
         const trackId = item.url.replace('/watch?v=', '');
         const trackData = {
@@ -292,7 +292,8 @@ app.get('/album/:id', async (c) => {
     const items = playlistData.relatedStreams || [];
     
     for (const item of items) {
-      if (item.type === 'stream' || item.type === 'video') {
+      // Only accept 'stream' type (music/audio) - exclude 'video' type
+      if (item.type === 'stream') {
         const trackId = item.url.replace('/watch?v=', '');
         const trackData = {
           id: trackId,
@@ -340,8 +341,8 @@ app.get('/artist/:id', async (c) => {
     const topTracks = [];
     const albums = [];
     
-    // Process videos as top tracks
-    const videos = channelData.relatedStreams?.filter(i => i.type === 'stream' || i.type === 'video') || [];
+    // Process streams as top tracks - only 'stream' type (music/audio), exclude 'video'
+    const videos = channelData.relatedStreams?.filter(i => i.type === 'stream') || [];
     for (const video of videos.slice(0, 10)) {
       const trackId = video.url.replace('/watch?v=', '');
       const trackData = {
@@ -403,7 +404,8 @@ app.get('/playlist/:id', async (c) => {
     const items = playlistData.relatedStreams || [];
     
     for (const item of items) {
-      if (item.type === 'stream' || item.type === 'video') {
+      // Only accept 'stream' type (music/audio) - exclude 'video' type
+      if (item.type === 'stream') {
         const trackId = item.url.replace('/watch?v=', '');
         const trackData = {
           id: trackId,
